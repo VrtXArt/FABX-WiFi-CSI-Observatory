@@ -2,6 +2,12 @@
 
 [Português](README_PT.md)
 
+
+
+https://github.com/user-attachments/assets/8b5228a8-567b-446f-88bb-72ff48e47ce5
+
+
+
 An artistic and experimental investigation by FABX Art (VrtXArt), using two ESP32 boards and Processing. The Observatory transforms variations in the Wi-Fi channel into visual behaviors, exploring relationships between mathematics, perception and electromagnetic materiality.
 
 It is not a certified instrument, a people locator or a demonstration of detection accuracy. The sphere is an artistic interpretation of the data.
