@@ -1,5 +1,5 @@
 /Firmware/
-/Referencias/SHA256SUMS.txt
+/References/SHA256SUMS.txt
 *.bin
 *.log
 .env

@@ -1,19 +1,21 @@
 # FABX — Wi-Fi CSI Observatory
 
-Investigação artística e experimental de FABX Art (VrtXArt), com dois ESP32 e Processing. O Observatório transforma variações do canal Wi-Fi em comportamentos visuais, permitindo explorar relações entre matemática, percepção e materialidade eletromagnética.
+[Português](README_PT.md)
 
-Não é um instrumento certificado, localizador de pessoas ou demonstração de precisão de detecção. A esfera é uma interpretação artística dos dados.
+An artistic and experimental investigation by FABX Art (VrtXArt), using two ESP32 boards and Processing. The Observatory transforms variations in the Wi-Fi channel into visual behaviors, exploring relationships between mathematics, perception and electromagnetic materiality.
 
-## Começar
+It is not a certified instrument, a people locator or a demonstration of detection accuracy. The sphere is an artistic interpretation of the data.
 
-Consulte [a documentação técnica](Documentacao/TECNICO.md) e [a evolução experimental](Documentacao/EVOLUCAO.md). O código está em `Processing/FABX_Observatorio_CSI_06/`. Os registros da sessão de 27/12/2026 estão em `Dados/` e `Videos/`, quando disponibilizados.
+## Getting started
 
-## Autoria e colaboração
+See the [technical documentation](Documentation/TECHNICAL.md) and [experimental evolution](Documentation/EVOLUTION.md). The sketch is in `Processing/FABX_Observatorio_CSI_06/`. Records from December 27, 2026 are available in `Data/` and `Videos/`.
 
-Concepção artística e investigação: FABX Art. ChatGPT (OpenAI) auxiliou na interlocução, aprendizagem, programação, revisão matemática, análise e documentação. Firmware de referência: Espressif e colaboradores do [ESP-CSI](https://github.com/espressif/esp-csi), revisão `8633d67152db2808f141cc1595970aa9cf406045`. Agradecemos as contribuições preexistentes. Não reivindicamos autoria exclusiva das técnicas de CSI.
+## Authorship and collaboration
 
-São bem-vindas críticas, correções, novas interpretações matemáticas, artísticas, poéticas e sensoriais, sonificação, integração com outros materiais e dispositivos. Issues, pull requests e discussões são canais para esse intercâmbio. Não é obrigatório compartilhar adaptações.
+Artistic conception and investigation: FABX Art. ChatGPT (OpenAI) assisted with dialogue, learning, programming, mathematical review, analysis and documentation. Reference firmware: Espressif and contributors to [ESP-CSI](https://github.com/espressif/esp-csi), revision `8633d67152db2808f141cc1595970aa9cf406045`. We acknowledge these existing contributions and claim no exclusive authorship of CSI techniques.
 
-## Licenças
+Criticism, corrections, new mathematical, artistic, poetic and sensory interpretations, sonification and integration with other materials and devices are welcome. Issues, pull requests and discussions provide channels for this exchange. Sharing adaptations is not mandatory.
 
-Código Processing próprio: MIT (ver LICENSE). Textos, dados e vídeos próprios: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Materiais de terceiros mantêm suas licenças; a licença MIT não se aplica ao firmware Espressif. A redistribuição dos binários depende de conferência dos componentes e respectivas condições. O protótipo DEMO não integra este repositório.
+## Licenses
+
+Original Processing code: MIT (see LICENSE). Original texts, data and videos: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party materials retain their original licenses; MIT does not apply to Espressif firmware. Redistribution of binaries requires review of their components and applicable terms. The DEMO prototype is not part of this repository. See [license scope](LICENSE_SCOPE.md).

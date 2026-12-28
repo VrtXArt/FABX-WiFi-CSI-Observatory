@@ -10,23 +10,23 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
-// FABX AI Lab — Observatorio CSI 06
-// Processing 4 / biblioteca Serial. Sem alteracoes no firmware.
-// Recebe CSV CSI_DATA do receptor ESP32 (384 inteiros = 192 pares I/Q).
-// Indicadores numericos: 500 ms. Analise: 120 ms. Escala movel: ~5 s.
-// 06: ordem Q,I; mascara first_word_invalid; fase sem pares nulos.
-// 05: registro CSI I/Q por mensagem + visualizacao espectral V.
-// 192 pares I/Q recebidos, SEM pressupor 192 subportadoras validas.
-// 1..6: comportamento da esfera | ESPACO: pausa esfera | R: limpa referencias | S: imagem
+// FABX AI Lab — CSI Observatory 06
+// Processing 4.3.4 / Serial library. No firmware changes.
+// Receives CSI_DATA CSV from ESP32 receiver (384 integers = 192 Q,I pairs).
+// Numeric indicators: 500 ms. Analysis: 120 ms. Rolling scale: ~5 s.
+// 06: Q,I order; first_word_invalid mask; phase excludes zero pairs.
+// 05: per-message CSI I/Q recording + spectral view V.
+// 192 received I/Q pairs, WITHOUT assuming 192 valid subcarriers.
+// 1..6: sphere behavior | SPACE: pause sphere | R: clear references | S: image
 
 final String PORTA = "/dev/ttyACM0";
 final int BAUD = 921600;
 final int N = 192;
 final int ANALISE_MS = 120;
 final int NUMEROS_MS = 500;
-final int REFERENCIA_JANELAS = 42;  // aproximadamente 5 s a 120 ms
+final int REFERENCIA_JANELAS = 42;  // approximately 5 s at 120 ms
 final int HISTORICO = 150;
-// Diagnostico: amostra de indicadores e estado visual a cada 500 ms.
+// Diagnostics: sample indicators and visual state every 500 ms.
 final int LOG_MS = 500;
 PrintWriter csvLog = null;
 PrintWriter csiBrutoLog = null;
@@ -42,10 +42,10 @@ boolean gravando = false;
 Process processoVideo = null;
 String caminhoVideo = "";
 String caminhoLogFFmpeg = "";
-String estadoVideo = "nao iniciado";
+String estadoVideo = "not started";
 long bytesVideo = 0;
 String erroVideo = "";
-String avisoLog = "G: iniciar CSV + MP4";
+String avisoLog = "G: start CSV + MP4";
 
 Serial porta;
 volatile int linhasSerial=0, linhasCSI=0;
@@ -65,7 +65,7 @@ float iqIExibido = 0, iqQExibido = 0;
 float normAtual = .5;
 int inicioJanela, inicioNumeros, inicioTaxa, validosTaxa, taxa = 0, controle = 1;
 boolean pronto = false, pausa = false;
-String estado = "Aguardando CSI_DATA...";
+String estado = "Waiting for CSI_DATA...";
 ArrayList<Float>[] series = (ArrayList<Float>[]) new ArrayList[6];
 ArrayList<Float>[] recentes = (ArrayList<Float>[]) new ArrayList[6];
 ArrayList<PVector> trilha = new ArrayList<PVector>();
@@ -77,7 +77,7 @@ int corAzul, corVerde, corLaranja, corRoxo, corRosa, corAmarelo;
 void settings() { size(1320, 850, P2D); }
 
 void setup() {
-  surface.setTitle("FABX AI Lab | Observatorio CSI 06");
+  surface.setTitle("FABX AI Lab | CSI Observatory 06");
   frameRate(60);
   textFont(createFont("SansSerif", 14));
   for (int k=0; k<6; k++) { series[k]=new ArrayList<Float>(); recentes[k]=new ArrayList<Float>(); }
@@ -89,15 +89,15 @@ void setup() {
   try {
     porta=new Serial(this, PORTA, BAUD);
     porta.bufferUntil('\n');
-    estado="Porta aberta: " + PORTA;
+    estado="Port open: " + PORTA;
   } catch (Exception e) {
-    estado="ERRO NA PORTA: " + e.getMessage();
+    estado="PORT ERROR: " + e.getMessage();
     println(estado);
   }
 }
 
-// A biblioteca Serial chama serialEvent quando encontra uma linha completa.
-// A sincronizacao evita leitura parcial de acumuladores pelo draw().
+// Serial library calls serialEvent when a complete line arrives.
+// Synchronization prevents draw() from reading partial accumulators.
 synchronized void serialEvent(Serial origem) {
   String linha=origem.readStringUntil('\n');
   if (linha==null) return;
@@ -119,7 +119,7 @@ synchronized void serialEvent(Serial origem) {
     if (flag!=0 && flag!=1) { invalidos++; return; }
     int[] bruto=new int[2*N];
     for (int j=0;j<2*N;j++) bruto[j]=Integer.parseInt(trim(dados[j]));
-    // Somente apos validar todo o pacote, atualizar estado e acumuladores.
+    // Update state and accumulators only after validating the entire packet.
     primeiroParValido=flag==1 ? 2 : 0;
     float soma=0, si=0, sq=0, cosF=0, sinF=0;
     int nFase=0;
@@ -212,8 +212,8 @@ void atualizarAlvo() {
     alvoX=1032; alvoY=lerp(yMax,yMin,normAtual);
   } else if (controle==3) {
     alvoX=lerp(xMin,xMax,normalizar(2,mediaI));
-    // Q recebe escala propria da nuvem atual (faixa ilustrativa de -80 a 80).
-    // Nao e estimativa de posicao fisica.
+    // Q uses its own scale for the current cloud (illustrative range -80 to 80).
+    // Not an estimate of physical position.
     alvoY=lerp(yMax,yMin,constrain((mediaQ+80)/160.0,0,1));
   } else if (controle==4) {
     if (!faseValida) return;
@@ -265,7 +265,7 @@ void draw() {
     ultimaX=esferaX; ultimaY=esferaY;
   }
   if (gravando && processoVideo != null && !processoVideo.isAlive()) {
-    erroVideo = "FFmpeg terminou durante a gravacao; consulte log FFmpeg";
+    erroVideo = "FFmpeg stopped during recording; see FFmpeg log";
     pararGravacao();
   }
   if (gravando && millis()-ultimoLog>=LOG_MS) registrarCSV();
@@ -273,21 +273,21 @@ void draw() {
     synchronized(this) { csiBrutoLog.flush(); }
     ultimoFlushBruto=millis();
   }
-  fill(235); textSize(25); text("FABX  /  OBSERVATORIO CSI 06",26,39);
+  fill(235); textSize(25); text("FABX  /  CSI OBSERVATORY 06",26,39);
   fill(147,172,194); textSize(13);
-  text(estado+"    |    CSI/s: "+taxa+"    |    validos: "+validos+"    |    invalidos: "+invalidos+"    |    linhas: "+linhasSerial+"    |    CSI: "+linhasCSI,27,65);
+  text(estado+"    |    CSI/s: "+taxa+"    |    valid: "+validos+"    |    invalid: "+invalidos+"    |    lines: "+linhasSerial+"    |    CSI: "+linhasCSI,27,65);
   fill(gravando ? color(255,100,100) : color(145,174,195)); textSize(12);
-  text(gravando ? "REC CSV + MP4  |  "+idSessao+"  |  "+registrosLog+" registros  |  G para parar" : avisoLog, 745, 90);
-  if (!pronto) { fill(255,175,80); text("Aguardando mensagens CSI_DATA completas (384 valores)...",27,90); }
-  painel(0,0,0,"RSSI / intensidade",corAzul);
-  painel(1,0,1,"Amplitude media CSI",corVerde);
-  painel(0,1,2,"Componentes I / Q",corLaranja);
-  painel(1,1,3,"Fases CSI (brutas)",corRoxo);
-  painel(0,2,4,"Diferenca temporal",corRosa);
-  painel(1,2,5,"Variabilidade na janela",corAmarelo);
+  text(gravando ? "REC CSV + MP4  |  "+idSessao+"  |  "+registrosLog+" records  |  G to stop" : avisoLog, 745, 90);
+  if (!pronto) { fill(255,175,80); text("Waiting for complete CSI_DATA messages (384 values)...",27,90); }
+  painel(0,0,0,"RSSI / intensity",corAzul);
+  painel(1,0,1,"Mean CSI amplitude",corVerde);
+  painel(0,1,2,"I / Q components",corLaranja);
+  painel(1,1,3,"CSI phases (raw)",corRoxo);
+  painel(0,2,4,"Temporal difference",corRosa);
+  painel(1,2,5,"Window variability",corAmarelo);
   painelEsfera();
   fill(148,169,191); textSize(12);
-  text("Clique ou 1-6: controle    V: espectro/esfera    ESPACO: pausa    R: referencias    S: imagem    G: gravar",28,height-12);
+  text("Click or 1-6: control    V: spectrum/sphere    SPACE: pause    R: references    S: image    G: record",28,height-12);
 }
 
 void painel(int col,int row,int indice,String titulo,int cor) {
@@ -299,13 +299,13 @@ void painel(int col,int row,int indice,String titulo,int cor) {
   if (indice==2) {
     text("I: "+nf(iqIExibido,1,2)+"    Q: "+nf(iqQExibido,1,2),x+14,y+46);
   } else if (indice==3) {
-    text("Fase circular: "+nf(valoresExibidos[3],1,2)+" rad",x+14,y+46);
+    text("Circular phase: "+nf(valoresExibidos[3],1,2)+" rad",x+14,y+46);
   } else {
     String unidade=(indice==0)?" dBm":"";
-    text("Atual: "+nf(valoresExibidos[indice],1,2)+unidade,x+14,y+46);
+    text("Current: "+nf(valoresExibidos[indice],1,2)+unidade,x+14,y+46);
   }
   fill(154,177,199); textSize(11);
-  text("5s min "+nf(minExibido[indice],1,2)+"   max "+nf(maxExibido[indice],1,2)+"   med "+nf(mediaExibida[indice],1,2),x+14,y+62);
+  text("5s min "+nf(minExibido[indice],1,2)+"   max "+nf(maxExibido[indice],1,2)+"   mean "+nf(mediaExibida[indice],1,2),x+14,y+62);
   if (indice==2) {
     stroke(55,80,105); line(x+170,y+77,x+170,y+188); line(x+20,y+133,x+320,y+133);
     noStroke(); fill(cor,170);
@@ -345,11 +345,11 @@ void painel(int col,int row,int indice,String titulo,int cor) {
 void painelEsfera() {
   float x=742,y=100,w=554,h=632;
   noStroke(); fill(21,29,44); rect(x,y,w,h,15);
-  fill(232); textSize(19); text("ESFERA  /  EXPERIMENTO VISUAL",x+20,y+33);
+  fill(232); textSize(19); text("SPHERE  /  VISUAL EXPERIMENT",x+20,y+33);
   fill(151,176,196); textSize(14);
-  String[] nomes={"RSSI -> X", "Amplitude -> Y", "I/Q -> X e Y", "Fase -> angulo", "Diferenca -> tamanho", "Variabilidade -> luminosidade"};
-  text("Controle "+controle+": "+nomes[controle-1],x+20,y+59);
-  text("Analise: "+ANALISE_MS+" ms    Numeros: "+NUMEROS_MS+" ms"+(pausa?"  [PAUSADA]":""),x+20,y+82);
+  String[] nomes={"RSSI -> X", "Amplitude -> Y", "I/Q -> X and Y", "Phase -> angle", "Difference -> size", "Variability -> brightness"};
+  text("Control "+controle+": "+nomes[controle-1],x+20,y+59);
+  text("Analysis: "+ANALISE_MS+" ms    Numbers: "+NUMEROS_MS+" ms"+(pausa?"  [PAUSED]":""),x+20,y+82);
   stroke(46,63,82); line(x+18,y+100,x+w-18,y+100);
   if (mostrarEspectro) { painelEspectro(x,y,w,h); return; }
   noStroke(); fill(35,47,68); rect(x+20,y+120,w-40,h-150,12);
@@ -364,14 +364,14 @@ void painelEsfera() {
   noStroke(); fill(70,195,255,45); circle(esferaX,esferaY,diametro+30);
   fill(75,200,255,constrain(brilho,0,255)); circle(esferaX,esferaY,diametro);
   fill(182,203,222); textSize(13);
-  text("Entrada: "+nf(valoresExibidos[controle-1],1,2)+"    Escala 5s: "+nf(normAtual,1,2),x+20,y+h-53);
-  text("Esfera: X "+nf(esferaX,1,0)+"   Y "+nf(esferaY,1,0)+"   diam "+nf(diametro,1,0)+"   luz "+nf(brilho,1,0),x+20,y+h-33);
+  text("Input: "+nf(valoresExibidos[controle-1],1,2)+"    5s scale: "+nf(normAtual,1,2),x+20,y+h-53);
+  text("Sphere: X "+nf(esferaX,1,0)+"   Y "+nf(esferaY,1,0)+"   diam "+nf(diametro,1,0)+"   light "+nf(brilho,1,0),x+20,y+h-33);
   fill(148,169,191); textSize(11);
-  text("Mapeamento artistico: nao indica direcao fisica do movimento humano.",x+20,y+h-12);
+  text("Artistic mapping: does not indicate physical direction of human movement.",x+20,y+h-12);
 }
 
-// Perfil instantaneo das 192 posicoes I/Q recebidas.
-// O indice e o da mensagem, nao um indice fisico de subportadora validado.
+// Instantaneous profile of the 192 received I/Q positions.
+// Index refers to the message, not a validated physical subcarrier index.
 synchronized void painelEspectro(float x,float y,float w,float h) {
   float gx=x+30, gy=y+138, gw=w-60, gh=h-215;
   noStroke(); fill(35,47,68); rect(gx,gy,gw,gh,10);
@@ -389,9 +389,9 @@ synchronized void painelEspectro(float x,float y,float w,float h) {
   }
   endShape();
   fill(170,194,215); textSize(12);
-  text("Indice I/Q: 0 a 191   |   amplitude = sqrt(I²+Q²)",gx,gy+gh+23);
-  text("Escala vertical automatica  |  pico: "+nf(teto,1,1),gx,gy+gh+44);
-  text("V alterna espectro e esfera. O espectro mostra o ultimo pacote valido.",gx,gy+gh+70);
+  text("I/Q index: 0 to 191   |   amplitude = sqrt(I²+Q²)",gx,gy+gh+23);
+  text("Automatic vertical scale  |  peak: "+nf(teto,1,1),gx,gy+gh+44);
+  text("V switches spectrum and sphere. Spectrum shows the last valid packet.",gx,gy+gh+70);
 }
 
 void selecionarControle(int n) {
@@ -427,14 +427,14 @@ void keyPressed() {
   }
 }
 
-// Arquivos CSV e TXT sao criados somente ao pressionar G.
+// CSV and TXT files are created only when G is pressed.
 String tempoId() {
   return new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
 }
 
-// Descobre a janela atual pelo titulo; nao reutiliza IDs de execucoes anteriores.
+// Finds the current window by title; does not reuse IDs from earlier runs.
 String localizarJanela() throws Exception {
-  Process p = new ProcessBuilder("xwininfo", "-name", "FABX AI Lab | Observatorio CSI 06")
+  Process p = new ProcessBuilder("xwininfo", "-name", "FABX AI Lab | CSI Observatory 06")
     .redirectErrorStream(true).start();
   BufferedReader leitor = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));
   String linha, id = null;
@@ -444,8 +444,8 @@ String localizarJanela() throws Exception {
       if (m.find()) id = m.group();
     }
   }
-  if (!p.waitFor(3, TimeUnit.SECONDS)) { p.destroyForcibly(); throw new RuntimeException("xwininfo excedeu 3 s"); }
-  if (p.exitValue()!=0 || id==null) throw new RuntimeException("Janela do Observatorio 06 nao encontrada pelo xwininfo");
+  if (!p.waitFor(3, TimeUnit.SECONDS)) { p.destroyForcibly(); throw new RuntimeException("xwininfo exceeded 3 s"); }
+  if (p.exitValue()!=0 || id==null) throw new RuntimeException("Observatory 06 window not found by xwininfo");
   return id;
 }
 
@@ -456,34 +456,34 @@ void iniciarGravacao() {
     File csvDir = new File(raiz, "CSV");
     File relDir = new File(raiz, "Relatorios");
     File videoDir = new File(raiz, "Videos");
-    if (!csvDir.isDirectory() && !csvDir.mkdirs()) throw new RuntimeException("Falha criando pasta CSV");
-    if (!relDir.isDirectory() && !relDir.mkdirs()) throw new RuntimeException("Falha criando pasta Relatorios");
-    if (!videoDir.isDirectory() && !videoDir.mkdirs()) throw new RuntimeException("Falha criando pasta Videos");
+    if (!csvDir.isDirectory() && !csvDir.mkdirs()) throw new RuntimeException("Failed to create folder CSV");
+    if (!relDir.isDirectory() && !relDir.mkdirs()) throw new RuntimeException("Failed to create folder Relatorios");
+    if (!videoDir.isDirectory() && !videoDir.mkdirs()) throw new RuntimeException("Failed to create folder Videos");
     String idJanela = localizarJanela();
     idSessao = "CSI_" + tempoId();
     caminhoVideo = new File(videoDir, idSessao + ".mp4").getAbsolutePath();
     caminhoLogFFmpeg = new File(relDir, idSessao + "_ffmpeg.txt").getAbsolutePath();
-    estadoVideo = "iniciando";
+    estadoVideo = "starting";
     erroVideo = "";
     bytesVideo = 0;
-    // Captura somente a janela Processing; nao captura audio ou desktop completo.
+    // Captures only the Processing window; no audio or full desktop capture.
     ProcessBuilder pb = new ProcessBuilder(
       "/usr/bin/ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "info",
       "-f", "x11grab", "-window_id", idJanela,
       "-framerate", "20", "-video_size", "1320x850", "-i", System.getenv("DISPLAY"),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
       "-y", caminhoVideo);
-    // -nostdin impede finalizar por 'q'; usamos sinal SIGINT para finalizar MP4.
+    // -nostdin prevents stopping with q; SIGINT is used to finalize MP4.
     pb.redirectErrorStream(true);
     pb.redirectOutput(new File(caminhoLogFFmpeg));
     processoVideo = pb.start();
-    Thread.sleep(700); // verifica falha imediata (ex.: ID, codec, display)
+    Thread.sleep(700); // checks immediate failure (e.g. ID, codec, display)
     if (!processoVideo.isAlive()) {
       int codigo = processoVideo.exitValue();
       processoVideo = null;
-      throw new RuntimeException("FFmpeg encerrou ao iniciar (codigo " + codigo + "); consulte " + caminhoLogFFmpeg);
+      throw new RuntimeException("FFmpeg exited at startup (code " + codigo + "); see " + caminhoLogFFmpeg);
     }
-    estadoVideo = "gravando";
+    estadoVideo = "recording";
     csv = new File(csvDir, idSessao + ".csv");
     caminhoBruto = new File(csvDir, idSessao + "_CSI_BRUTO.csv").getAbsolutePath();
     csiBrutoLog = createWriter(caminhoBruto);
@@ -501,9 +501,9 @@ void iniciarGravacao() {
     registrosLog = 0;
     gravando = true;
     avisoLog = "REC CSV + MP4";
-    println("FABX SESSAO INICIO: " + idSessao);
+    println("FABX SESSION START: " + idSessao);
     println("CSV: " + csv.getAbsolutePath());
-    println("CSI BRUTO: " + caminhoBruto);
+    println("RAW CSI: " + caminhoBruto);
     println("MP4: " + caminhoVideo);
   } catch (Exception e) {
     if (csvLog != null) { csvLog.close(); csvLog = null; }
@@ -515,9 +515,9 @@ void iniciarGravacao() {
     }
     processoVideo = null;
     gravando = false;
-    estadoVideo = "falha ao iniciar";
+    estadoVideo = "failed to start";
     erroVideo = e.getMessage();
-    avisoLog = "ERRO VIDEO/CSV: " + erroVideo;
+    avisoLog = "VIDEO/CSV ERROR: " + erroVideo;
     println(avisoLog);
   }
 }
@@ -545,7 +545,7 @@ void registrarCSV() {
     str(vv[0]),str(vv[1]),str(vv[2])
   };
   csvLog.println(join(campos, ","));
-  csvLog.flush(); // evita perder o registro se a janela for fechada inesperadamente
+  csvLog.flush(); // avoids losing records if the window closes unexpectedly
   registrosLog++;
 }
 
@@ -554,20 +554,20 @@ synchronized void pararGravacao() {
   gravando = false;
   if (csvLog != null) { csvLog.flush(); csvLog.close(); csvLog = null; }
   if (csiBrutoLog != null) { csiBrutoLog.flush(); csiBrutoLog.close(); csiBrutoLog = null; }
-  estadoVideo = "finalizando";
+  estadoVideo = "finalizing";
   int codigoVideo = -999;
   try {
     if (processoVideo != null) {
-      // Encerramento normal via SIGINT para que o FFmpeg finalize o container MP4.
-      // O comando 'kill' envia sinal somente ao processo FFmpeg criado pelo sketch.
+      // Normal shutdown via SIGINT so FFmpeg finalizes the MP4 container.
+      // The kill command signals only the FFmpeg process created by the sketch.
       long pid = processoVideo.pid();
       Process sinal = new ProcessBuilder("/usr/bin/kill", "-INT", Long.toString(pid)).start();
       if (!sinal.waitFor(3, TimeUnit.SECONDS) || sinal.exitValue()!=0)
-        throw new RuntimeException("Nao foi possivel enviar SIGINT ao FFmpeg");
+        throw new RuntimeException("Could not send SIGINT to FFmpeg");
       if (!processoVideo.waitFor(8, TimeUnit.SECONDS)) {
         processoVideo.destroy();
         if (!processoVideo.waitFor(3, TimeUnit.SECONDS)) processoVideo.destroyForcibly();
-        throw new RuntimeException("FFmpeg nao finalizou em 8 segundos");
+        throw new RuntimeException("FFmpeg did not finish within 8 seconds");
       }
       codigoVideo = processoVideo.exitValue();
     }
@@ -578,35 +578,35 @@ synchronized void pararGravacao() {
   processoVideo = null;
   File video = new File(caminhoVideo);
   bytesVideo = video.isFile() ? video.length() : 0;
-  // SIGINT pode resultar em 255 no FFmpeg, mesmo quando o MP4 foi finalizado.
-  estadoVideo = bytesVideo > 0 ? "arquivo gerado; conferir reproducao" : "arquivo ausente ou vazio";
+  // SIGINT may result in FFmpeg exit code 255 even when MP4 is finalized.
+  estadoVideo = bytesVideo > 0 ? "file generated; check playback" : "file missing or empty";
   String destino = pastaRegistros + "/Relatorios/" + idSessao + ".txt";
   try {
     PrintWriter rel = createWriter(destino);
-    rel.println("FABX AI Lab - Observatorio CSI 06 - Relatorio de sessao");
-    rel.println("Sessao: " + idSessao);
-    rel.println("Porta: " + PORTA + "  baud: " + BAUD);
-    rel.println("Analise: " + ANALISE_MS + " ms; CSV: " + LOG_MS + " ms");
-    rel.println("Duracao: " + nf((millis()-inicioLog)/1000.0,1,2) + " s");
-    rel.println("Linhas CSV resumido: " + registrosLog);
-    rel.println("Linhas CSI bruto (pacotes): " + pacotesBrutos);
-    rel.println("CSI bruto: " + caminhoBruto);
-    rel.println("Indices I/Q nao equivalem necessariamente a subportadoras validas.");
-    rel.println("Pacotes CSI validos durante sessao: " + (validos-validosInicio));
-    rel.println("Pacotes CSI invalidos durante sessao: " + (invalidos-invalidosInicio));
+    rel.println("FABX AI Lab - CSI Observatory 06 - Session report");
+    rel.println("Session: " + idSessao);
+    rel.println("Port: " + PORTA + "  baud: " + BAUD);
+    rel.println("Analysis: " + ANALISE_MS + " ms; CSV: " + LOG_MS + " ms");
+    rel.println("Duration: " + nf((millis()-inicioLog)/1000.0,1,2) + " s");
+    rel.println("Summary CSV rows: " + registrosLog);
+    rel.println("Raw CSI rows (packets): " + pacotesBrutos);
+    rel.println("Raw CSI: " + caminhoBruto);
+    rel.println("I/Q indices do not necessarily correspond to valid subcarriers.");
+    rel.println("Valid CSI packets during session: " + (validos-validosInicio));
+    rel.println("Invalid CSI packets during session: " + (invalidos-invalidosInicio));
     rel.println("CSV: " + pastaRegistros + "/CSV/" + idSessao + ".csv");
     rel.println("MP4: " + caminhoVideo);
     rel.println("MP4 bytes: " + bytesVideo);
     rel.println("FFmpeg exit code: " + codigoVideo);
-    rel.println("Estado video: " + estadoVideo);
-    rel.println("Erro video: " + erroVideo);
+    rel.println("Video status: " + estadoVideo);
+    rel.println("Video error: " + erroVideo);
     rel.println("Log FFmpeg: " + caminhoLogFFmpeg);
-    rel.println("Notas: fase bruta, nao representa distancia; mapeamento artistico nao representa direcao fisica.");
+    rel.println("Notes: raw phase does not represent distance; artistic mapping does not represent physical direction.");
     rel.flush(); rel.close();
-    avisoLog = "Sessao salva: " + idSessao + " | " + estadoVideo;
-    println("FABX SESSAO FIM: " + idSessao + " | " + registrosLog + " CSV resumo | " + pacotesBrutos + " CSI bruto | " + estadoVideo);
+    avisoLog = "Session saved: " + idSessao + " | " + estadoVideo;
+    println("FABX SESSION END: " + idSessao + " | " + registrosLog + " summary CSV | " + pacotesBrutos + " raw CSI | " + estadoVideo);
   } catch (Exception e) {
-    avisoLog = "CSV salvo; ERRO relatorio: " + e.getMessage();
+    avisoLog = "CSV saved; REPORT ERROR: " + e.getMessage();
     println(avisoLog);
   }
 }

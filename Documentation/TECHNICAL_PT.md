@@ -37,4 +37,4 @@ CSI_20261227_203250: relatório de 173,83 s, 10453 pacotes aceitos e zero rejeit
 
 Vídeo: 45665563 bytes, duração de contêiner 174,4 s (ffprobe). FFmpeg retornou 255; o arquivo foi finalizado segundo o log, mas não foi feita nesta conferência decodificação integral. Não há marcação independente dos movimentos.
 
-Integridade: Referencias/SHA256_PUBLICO.txt registra as assinaturas dos arquivos disponibilizados. Os relatórios públicos tiveram caminhos pessoais anonimizados. Os firmwares históricos permanecem no acervo local, aguardando revisão das condições de redistribuição.
+Integridade: References/SHA256_PUBLICO.txt registra as assinaturas dos arquivos disponibilizados. Os relatórios públicos tiveram caminhos pessoais anonimizados. Os firmwares históricos permanecem no acervo local, aguardando revisão das condições de redistribuição.
