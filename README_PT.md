@@ -1,5 +1,11 @@
 # FABX — Wi-Fi CSI Observatory
 
+
+
+https://github.com/user-attachments/assets/946ee7ee-e6cd-41b7-835d-654ba91499a3
+
+
+
 Investigação artística e experimental de FABX Art (VrtXArt), com dois ESP32 e Processing. O Observatório transforma variações do canal Wi-Fi em comportamentos visuais, permitindo explorar relações entre matemática, percepção e materialidade eletromagnética.
 
 Não é um instrumento certificado, localizador de pessoas ou demonstração de precisão de detecção. A esfera é uma interpretação artística dos dados.
