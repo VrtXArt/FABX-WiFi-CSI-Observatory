@@ -1,0 +1,19 @@
+FABX AI Lab - Observatorio CSI 06 - Relatorio de sessao
+Sessao: CSI_20261227_203250
+Porta: /dev/ttyACM0  baud: 921600
+Analise: 120 ms; CSV: 500 ms
+Duracao: 173.83 s
+Linhas CSV resumido: 342
+Linhas CSI bruto (pacotes): 10453
+CSI bruto: ~/Desktop/FABX_Observatorio_CSI_Registros/CSV/CSI_20261227_203250_CSI_BRUTO.csv
+Indices I/Q nao equivalem necessariamente a subportadoras validas.
+Pacotes CSI validos durante sessao: 10453
+Pacotes CSI invalidos durante sessao: 0
+CSV: ~/Desktop/FABX_Observatorio_CSI_Registros/CSV/CSI_20261227_203250.csv
+MP4: ~/Desktop/FABX_Observatorio_CSI_Registros/Videos/CSI_20261227_203250.mp4
+MP4 bytes: 45665563
+FFmpeg exit code: 255
+Estado video: arquivo gerado; conferir reproducao
+Erro video: 
+Log FFmpeg: ~/Desktop/FABX_Observatorio_CSI_Registros/Relatorios/CSI_20261227_203250_ffmpeg.txt
+Notas: fase bruta, nao representa distancia; mapeamento artistico nao representa direcao fisica.

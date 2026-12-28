@@ -1,0 +1,6 @@
+/Firmware/
+/Referencias/SHA256SUMS.txt
+*.bin
+*.log
+.env
+.env.*
